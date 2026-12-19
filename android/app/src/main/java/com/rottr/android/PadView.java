@@ -100,7 +100,7 @@ public class PadView extends View {
         "move", "camera", "jump", "dodge", "interact", "aim", "melee",
         "instinct", "sprint", "fire", "reload", "special", "zoom",
         "nav", "heal", "map", "pause", "up", "down", "left", "right",
-        "confirm", "back", "chip", "weapon0", "weapon1", "weapon2",
+        "confirm", "back", "aim_l", "fire_l", "chip", "weapon0", "weapon1", "weapon2",
         "weapon3", "play",
     };
     // Editor tabs, in launcher button order.
@@ -125,7 +125,7 @@ public class PadView extends View {
             C_MELEE = 4, C_INSTINCT = 5, C_SPRINT = 6, C_FIRE = 7, C_RELOAD = 8,
             C_SPECIAL = 9, C_ZOOM = 10, C_NAV = 11, C_HEAL = 12, C_MAP = 13,
             C_PAUSE = 14, C_UP = 15, C_DOWN = 16, C_LEFT = 17, C_RIGHT = 18,
-            C_CONFIRM = 19, C_BACK = 20;
+            C_CONFIRM = 19, C_BACK = 20, C_AIM_L = 21, C_FIRE_L = 22;
     private final Ctrl[] ctrls = {
         new Ctrl("jump", "JUMP", "jump", A, 0),
         new Ctrl("dodge", "DODGE", "dodge", B, 0),
@@ -148,6 +148,8 @@ public class PadView extends View {
         new Ctrl("right", "", "right", DPAD_RIGHT, 0),
         new Ctrl("confirm", "CONFIRM", "check", A, 0x0D), // + Enter
         new Ctrl("back", "BACK", "back", B, 0x1B),        // + Esc
+        new Ctrl("aim_l", "AIM", "aim", LT, 0),
+        new Ctrl("fire_l", "FIRE", "fire", RT, 0),
     };
     private static final String[] WEAPONS = {"BOW", "PISTOL", "SHOTGUN", "RIFLE"};
     private static final int[] WEAPON_BITS = {DPAD_UP, DPAD_DOWN, DPAD_LEFT, DPAD_RIGHT};
@@ -508,6 +510,8 @@ public class PadView extends View {
         place(C_MELEE,    w - u * 6.15f, h - u * 6.75f, u * 0.62f);
         place(C_INSTINCT, w - u * 6.85f, h - u * 5.05f, u * 0.58f);
         place(C_SPRINT,   u * 2.35f,     h - u * 5.05f, u * 0.58f);
+        place(C_AIM_L,    u * 1.45f,     h - u * 6.85f, u * 0.78f);
+        place(C_FIRE_L,   u * 3.45f,     h - u * 6.85f, u * 0.86f);
         // Arc, combat (AIM held): same curve, FIRE biggest.
         place(C_FIRE,     w - u * 1.56f, h - u * 3.85f, u * 0.98f);
         place(C_RELOAD,   w - u * 1.32f, h - u * 5.80f, u * 0.72f);
@@ -648,7 +652,7 @@ public class PadView extends View {
     private boolean aiming() {
         for (int i = 0; i < owner.size(); i++) {
             Integer o = owner.valueAt(i);
-            if (o != null && o == C_AIM) return true;
+            if (o != null && (o == C_AIM || o == C_AIM_L)) return true;
         }
         return false;
     }
@@ -657,15 +661,15 @@ public class PadView extends View {
         if (editMode) {
             // Each tab mirrors the real state below it, so what the
             // user drags is what the game shows.
-            if (editTab == EDIT_NAV) return i >= C_UP || i == C_MAP || i == C_PAUSE;
-            if (editTab == EDIT_AIM) return i == C_AIM || (i >= C_FIRE && i <= C_PAUSE);
-            return i <= C_SPRINT || (i >= C_NAV && i <= C_PAUSE); // GAME and WEAPON
+            if (editTab == EDIT_NAV) return (i >= C_UP && i <= C_BACK) || i == C_MAP || i == C_PAUSE;
+            if (editTab == EDIT_AIM) return i == C_AIM || i == C_AIM_L || i == C_FIRE_L || (i >= C_FIRE && i <= C_PAUSE);
+            return i <= C_FIRE || i == C_AIM_L || i == C_FIRE_L || (i >= C_NAV && i <= C_PAUSE); // GAME and WEAPON
         }
         if (state == STATE_NAV)
-            return i >= C_UP || i == C_MAP || i == C_PAUSE;
+            return (i >= C_UP && i <= C_BACK) || i == C_MAP || i == C_PAUSE;
         if (aiming())
-            return i == C_AIM || (i >= C_FIRE && i <= C_PAUSE);
-        return i <= C_SPRINT || (i >= C_NAV && i <= C_PAUSE);
+            return i == C_AIM || i == C_AIM_L || i == C_FIRE_L || (i >= C_FIRE && i <= C_PAUSE);
+        return i <= C_FIRE || i == C_AIM_L || i == C_FIRE_L || (i >= C_NAV && i <= C_PAUSE);
     }
 
     private int alpha(int a) { return Math.max(0, Math.min(255, Math.round(a * opacity))); }
@@ -922,7 +926,7 @@ public class PadView extends View {
             if (!visible(i)) continue;
             Ctrl c = ctrls[i];
             boolean down = owned(i);
-            boolean warm = i == C_FIRE;
+            boolean warm = i == C_FIRE || i == C_FIRE_L;
             glassCircle(cv, c.cx, c.cy, c.r, down, warm);
             boolean arrow = c.label.isEmpty() || !editMode;
             drawIcon(cv, c.icon, c.cx, arrow ? c.cy : c.cy - c.r * 0.24f,
@@ -1180,7 +1184,7 @@ public class PadView extends View {
                 handler.removeCallbacks(pulseClear);
                 handler.postDelayed(pulseClear, 180);
                 log("weapon=" + WEAPONS[wi]);
-            } else if (h == C_AIM) {
+            } else if (h == C_AIM || h == C_AIM_L) {
                 weaponOpen = false;
                 handler.removeCallbacks(weaponTimeout);
                 pruneHidden();
@@ -1204,7 +1208,7 @@ public class PadView extends View {
             if (h == null) { recompute(); return true; }
             if (h == OWN_MOVE) lx = ly = 0;
             else if (h == OWN_CAMERA) rx = ry = 0;
-            else if (h == C_AIM) { pruneHidden(); log("aim released, combat hidden"); }
+            else if (h == C_AIM || h == C_AIM_L) { pruneHidden(); log("aim released, combat hidden"); }
             else if (h <= OWN_WEAPON0 && h >= OWN_WEAPON0 - 3) {
                 weaponOpen = false; handler.removeCallbacks(weaponTimeout);
             } else if (h == OWN_PLAY) { setState(STATE_GAME, "PLAY"); return true; }
