@@ -714,14 +714,36 @@ public class PadView extends View {
         Path p = new Path();
         switch (icon) {
         case "jump":
-            cv.drawLine(cx, cy + s, cx, cy - s, line);
-            cv.drawLine(cx - s * 0.65f, cy - s * 0.35f, cx, cy - s, line);
-            cv.drawLine(cx + s * 0.65f, cy - s * 0.35f, cx, cy - s, line);
+            // منصة مائلة + سهم صاعد مطابق للجزء الأول
+            p.moveTo(cx - s * 0.95f, cy + s * 0.35f);
+            p.lineTo(cx + s * 0.15f, cy + s * 0.15f);
+            p.lineTo(cx + s * 0.95f, cy + s * 0.65f);
+            p.lineTo(cx - s * 0.25f, cy + s * 0.88f);
+            p.close();
+            cv.drawPath(p, line);
+            p.reset();
+            p.moveTo(cx, cy - s * 0.95f);
+            p.lineTo(cx + s * 0.45f, cy - s * 0.28f);
+            p.lineTo(cx + s * 0.18f, cy - s * 0.28f);
+            p.lineTo(cx + s * 0.18f, cy + s * 0.38f);
+            p.lineTo(cx - s * 0.18f, cy + s * 0.38f);
+            p.lineTo(cx - s * 0.18f, cy - s * 0.28f);
+            p.lineTo(cx - s * 0.45f, cy - s * 0.28f);
+            p.close();
+            cv.drawPath(p, fill);
             break;
         case "dodge":
-            cv.drawArc(new RectF(cx - s, cy - s, cx + s, cy + s), 140, 230, false, line);
-            cv.drawLine(cx + s * 0.72f, cy - s * 0.72f, cx + s * 0.15f, cy - s * 0.78f, line);
-            cv.drawLine(cx + s * 0.72f, cy - s * 0.72f, cx + s * 0.78f, cy - s * 0.12f, line);
+            for (int k = 0; k < 2; k++) {
+                float ox = (k == 0 ? -0.22f : 0.26f) * s;
+                float oy = (k == 0 ? 0.22f : -0.18f) * s;
+                cv.drawLine(cx + ox + s * 0.45f, cy + oy + s * 0.48f, cx + ox - s * 0.42f, cy + oy - s * 0.42f, line);
+                p.reset();
+                p.moveTo(cx + ox - s * 0.56f, cy + oy - s * 0.56f);
+                p.lineTo(cx + ox - s * 0.08f, cy + oy - s * 0.44f);
+                p.lineTo(cx + ox - s * 0.44f, cy + oy - s * 0.08f);
+                p.close();
+                cv.drawPath(p, fill);
+            }
             break;
         case "interact": // open hand, simplified: palm + fingers
             cv.drawArc(new RectF(cx - s * 0.7f, cy - s * 0.1f, cx + s * 0.7f, cy + s * 1.05f), 0, 180, false, line);
@@ -729,18 +751,25 @@ public class PadView extends View {
                 cv.drawLine(cx + i * s * 0.42f, cy + s * 0.35f, cx + i * s * 0.5f, cy - s * (i == 0 ? 1f : 0.8f), line);
             break;
         case "aim": case "fire":
-            cv.drawCircle(cx, cy, s * 0.72f, line);
-            cv.drawLine(cx - s, cy, cx - s * 0.35f, cy, line);
-            cv.drawLine(cx + s * 0.35f, cy, cx + s, cy, line);
-            cv.drawLine(cx, cy - s, cx, cy - s * 0.35f, line);
-            cv.drawLine(cx, cy + s * 0.35f, cx, cy + s, line);
-            cv.drawCircle(cx, cy, s * 0.14f, fill);
+            cv.drawCircle(cx, cy, s * 0.80f, line);
+            cv.drawCircle(cx, cy, s * 0.42f, line);
+            cv.drawLine(cx - s * 0.98f, cy, cx - s * 0.28f, cy, line);
+            cv.drawLine(cx + s * 0.28f, cy, cx + s * 0.98f, cy, line);
+            cv.drawLine(cx, cy - s * 0.98f, cx, cy - s * 0.28f, line);
+            cv.drawLine(cx, cy + s * 0.28f, cx, cy + s * 0.98f, line);
+            cv.drawCircle(cx, cy, s * 0.10f, fill);
             break;
-        case "melee": // axe slash
-            cv.drawLine(cx - s * 0.8f, cy + s * 0.9f, cx + s * 0.55f, cy - s * 0.45f, line);
-            p.moveTo(cx + s * 0.1f, cy - s); p.quadTo(cx + s, cy - s * 0.9f, cx + s * 0.95f, cy);
-            p.quadTo(cx + s * 0.45f, cy - s * 0.25f, cx + s * 0.1f, cy - s); p.close();
-            cv.drawPath(p, fill);
+        case "melee":
+            // فأس خلف الجمجمة
+            cv.drawLine(cx - s * 0.85f, cy + s * 0.45f, cx - s * 0.15f, cy - s * 0.85f, line);
+            cv.drawLine(cx - s * 0.45f, cy - s * 0.85f, cx + s * 0.72f, cy - s * 0.38f, line);
+            // جمجمة مبسطة واضحة
+            cv.drawCircle(cx + s * 0.10f, cy + s * 0.08f, s * 0.46f, fill);
+            cv.drawRect(cx - s * 0.16f, cy + s * 0.38f, cx + s * 0.36f, cy + s * 0.72f, fill);
+            fill.setColor(Color.argb(180, 20, 20, 20));
+            cv.drawCircle(cx - s * 0.08f, cy + s * 0.06f, s * 0.12f, fill);
+            cv.drawCircle(cx + s * 0.28f, cy + s * 0.06f, s * 0.12f, fill);
+            fill.setColor(line.getColor());
             break;
         case "eye":
             p.moveTo(cx - s, cy); p.quadTo(cx, cy - s * 1.05f, cx + s, cy);
@@ -749,10 +778,16 @@ public class PadView extends View {
             cv.drawCircle(cx, cy, s * 0.3f, fill);
             break;
         case "sprint":
-            for (int i = 0; i < 2; i++) {
-                float x = cx - s * 0.75f + i * s * 0.8f;
-                cv.drawLine(x, cy - s * 0.75f, x + s * 0.65f, cy, line);
-                cv.drawLine(x + s * 0.65f, cy, x, cy + s * 0.75f, line);
+            for (int k = 0; k < 2; k++) {
+                float ox = (k == 0 ? -0.26f : 0.22f) * s;
+                float oy = (k == 0 ? 0.20f : -0.20f) * s;
+                cv.drawLine(cx + ox + s * 0.42f, cy + oy + s * 0.45f, cx + ox - s * 0.42f, cy + oy - s * 0.42f, line);
+                p.reset();
+                p.moveTo(cx + ox - s * 0.56f, cy + oy - s * 0.56f);
+                p.lineTo(cx + ox - s * 0.08f, cy + oy - s * 0.44f);
+                p.lineTo(cx + ox - s * 0.44f, cy + oy - s * 0.08f);
+                p.close();
+                cv.drawPath(p, fill);
             }
             break;
         case "heal":
@@ -760,14 +795,13 @@ public class PadView extends View {
             cv.drawLine(cx, cy - s * 0.8f, cx, cy + s * 0.8f, line);
             break;
         case "map":
-            cv.drawCircle(cx, cy, s * 0.85f, line);
-            p.moveTo(cx, cy - s * 0.7f); p.lineTo(cx + s * 0.28f, cy + s * 0.28f);
-            p.lineTo(cx, cy + s * 0.7f); p.lineTo(cx - s * 0.28f, cy - s * 0.28f); p.close();
-            cv.drawPath(p, fill);
+            cv.drawRect(cx - s * 0.62f, cy - s * 0.78f, cx + s * 0.62f, cy + s * 0.78f, line);
+            cv.drawLine(cx - s * 0.25f, cy - s * 0.78f, cx - s * 0.25f, cy + s * 0.78f, line);
+            cv.drawLine(cx - s * 0.62f, cy - s * 0.18f, cx + s * 0.62f, cy + s * 0.15f, line);
             break;
         case "pause":
-            cv.drawLine(cx - s * 0.38f, cy - s * 0.8f, cx - s * 0.38f, cy + s * 0.8f, line);
-            cv.drawLine(cx + s * 0.38f, cy - s * 0.8f, cx + s * 0.38f, cy + s * 0.8f, line);
+            cv.drawRect(cx - s * 0.52f, cy - s * 0.72f, cx - s * 0.14f, cy + s * 0.72f, fill);
+            cv.drawRect(cx + s * 0.14f, cy - s * 0.72f, cx + s * 0.52f, cy + s * 0.72f, fill);
             break;
         case "nav":
             cv.drawCircle(cx, cy - s * 0.68f, s * 0.18f, fill);
@@ -863,11 +897,11 @@ public class PadView extends View {
     }
 
     private void glassRect(Canvas cv, RectF r, boolean down) {
-        float cr = r.height() * 0.28f;
-        fill.setColor(down ? argb(175, 45, 110, 140) : argb(78, 16, 34, 52));
+        float cr = r.height() * 0.06f;
+        fill.setColor(down ? argb(95, 255, 255, 255) : argb(32, 0, 0, 0));
         cv.drawRoundRect(r, cr, cr, fill);
-        stroke.setStrokeWidth(Math.max(1.5f, unit * 0.022f));
-        stroke.setColor(argb(185, 170, 220, 245));
+        stroke.setStrokeWidth(Math.max(1.5f, unit * 0.024f));
+        stroke.setColor(argb(155, 255, 255, 255));
         cv.drawRoundRect(r, cr, cr, stroke);
     }
 
@@ -927,7 +961,17 @@ public class PadView extends View {
             Ctrl c = ctrls[i];
             boolean down = owned(i);
             boolean warm = i == C_FIRE || i == C_FIRE_L;
-            glassCircle(cv, c.cx, c.cy, c.r, down, warm);
+            if (i == C_PAUSE || i == C_MAP) {
+                RectF sq = new RectF(c.cx - c.r * 0.92f, c.cy - c.r * 0.92f, c.cx + c.r * 0.92f, c.cy + c.r * 0.92f);
+                float cr = c.r * 0.18f;
+                fill.setColor(down ? argb(95, 255, 255, 255) : argb(28, 0, 0, 0));
+                cv.drawRoundRect(sq, cr, cr, fill);
+                stroke.setStrokeWidth(Math.max(1.8f, unit * 0.026f));
+                stroke.setColor(down ? argb(240, 255, 255, 255) : argb(145, 255, 255, 255));
+                cv.drawRoundRect(sq, cr, cr, stroke);
+            } else {
+                glassCircle(cv, c.cx, c.cy, c.r, down, warm);
+            }
             boolean arrow = c.label.isEmpty() || !editMode;
             drawIcon(cv, c.icon, c.cx, arrow ? c.cy : c.cy - c.r * 0.24f,
                     c.r * (arrow ? 0.46f : 0.34f), warm);
