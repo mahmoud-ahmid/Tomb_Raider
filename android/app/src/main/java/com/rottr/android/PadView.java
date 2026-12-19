@@ -503,7 +503,7 @@ public class PadView extends View {
         moveR = u * 1.55f; moveCx = u * 2.35f; moveCy = h - u * 2.55f;
         camR = u * 1.55f; camCx = w - u * 3.85f; camCy = h - u * 2.55f;
         // Arc, normal. JUMP biggest, nearest the camera thumb.
-        place(C_JUMP,     w - u * 1.50f, h - u * 3.85f, u * 0.92f);
+        place(C_JUMP,     w - u * 1.45f, h - u * 3.60f, u * 0.88f);
         place(C_DODGE,    w - u * 1.30f, h - u * 5.80f, u * 0.70f);
         place(C_INTERACT, w - u * 2.50f, h - u * 7.20f, u * 0.77f);
         place(C_AIM,      w - u * 4.45f, h - u * 7.65f, u * 0.85f);
@@ -513,7 +513,7 @@ public class PadView extends View {
         place(C_AIM_L,    u * 1.45f,     h - u * 6.85f, u * 0.78f);
         place(C_FIRE_L,   u * 3.45f,     h - u * 6.85f, u * 0.86f);
         // Arc, combat (AIM held): same curve, FIRE biggest.
-        place(C_FIRE,     w - u * 1.56f, h - u * 3.85f, u * 0.98f);
+        place(C_FIRE,     w - u * 3.70f, h - u * 3.90f, u * 0.92f);
         place(C_RELOAD,   w - u * 1.32f, h - u * 5.80f, u * 0.72f);
         place(C_SPECIAL,  w - u * 2.50f, h - u * 7.20f, u * 0.77f);
         place(C_ZOOM,     w - u * 6.15f, h - u * 6.75f, u * 0.62f);
@@ -980,6 +980,8 @@ public class PadView extends View {
                 fitLabel(cv, c.label, c.cx, c.cy + c.r * 0.62f, c.r * 1.52f,
                         Math.min(unit * 0.30f, c.r * 0.40f));
             }
+            String letter = promptLetter(i);
+            if (letter != null) drawPromptBadge(cv, c, letter);
         }
         if (editMode) {
             if (editTab == EDIT_NAV) drawPlay(cv);
