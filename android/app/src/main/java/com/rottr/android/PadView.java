@@ -82,6 +82,8 @@ import android.view.View;
  * lost off an edge.
  */
 public class PadView extends View {
+    static final String PREF_HIDE_CAMERA = "hide_camera_stick";
+    void setMovieDetected(boolean on) {}
     static final int DPAD_UP = 0x1, DPAD_DOWN = 0x2, DPAD_LEFT = 0x4, DPAD_RIGHT = 0x8;
     static final int START = 0x10, BACK = 0x20, LS = 0x40, RS = 0x80, LB = 0x100, RB = 0x200;
     static final int A = 0x1000, B = 0x2000, X = 0x4000, Y = 0x8000;
@@ -1326,7 +1328,7 @@ public class PadView extends View {
                 gestureLast.put(pointerId, new float[]{x, y});
                 if ((dx != 0f || dy != 0f) && getWidth() > 0 && getHeight() > 0) {
                     try {
-                        RottrActivity.nativeLook(dx / getWidth(), dy / getHeight());
+                        /* nativeLook replaced in modern-dxvk */
                     } catch (Throwable t) {
                         Log.w("ROTTRRecomp", "[touch] nativeLook failed: " + t);
                     }
