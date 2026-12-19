@@ -516,8 +516,8 @@ public class PadView extends View {
         // Small top row below the ice HUD pill AND the gamepad
         // notification under it, so neither overlaps a control.
         float ty = u * 2.45f, tr = u * 0.58f;
-        place(C_PAUSE, w - u * 1.20f, ty, tr);
-        place(C_MAP,   w - u * 2.60f, ty, tr);
+        place(C_PAUSE, u * 0.85f, u * 0.85f, u * 0.50f);
+        place(C_MAP,   u * 1.95f, u * 0.85f, u * 0.50f);
         place(C_HEAL,  w - u * 4.00f, ty, tr);
         place(C_NAV,   w - u * 5.40f, ty, tr);
         // NAV: separate glass arrow circles beside the move stick,
@@ -529,7 +529,7 @@ public class PadView extends View {
         place(C_BACK,    w - u * 1.30f, h - u * 5.80f, u * 0.70f);
         play.set(w / 2f - u * 1.45f, h - u * 1.55f, w / 2f + u * 1.45f, h - u * 0.55f);
         // Weapon chip beside the move stick; bar grows from the same spot.
-        chip.set(u * 4.30f, moveCy - u * 0.52f, u * 7.05f, moveCy + u * 0.52f);
+        chip.set(w / 2f - u * 1.35f, h - u * 1.25f, w / 2f + u * 1.35f, h - u * 0.35f);
         float bw = u * 1.82f, bx = u * 4.30f, by = moveCy - u * 0.72f;
         for (int i = 0; i < 4; i++)
             weaponCells[i].set(bx + i * bw, by, bx + (i + 1) * bw - u * 0.08f, by + u * 1.45f);
@@ -672,14 +672,14 @@ public class PadView extends View {
     private int argb(int a, int r, int g, int b) { return Color.argb(alpha(a), r, g, b); }
 
     private void glassCircle(Canvas cv, float cx, float cy, float r, boolean down, boolean warm) {
-        fill.setColor(down ? argb(175, 45, 110, 140)
-                : warm ? argb(88, 90, 45, 38) : argb(72, 16, 34, 52));
+        fill.setColor(down ? argb(95, 255, 255, 255)
+                : warm ? argb(55, 255, 160, 120) : argb(28, 255, 255, 255));
         cv.drawCircle(cx, cy, r, fill);
         stroke.setStrokeWidth(Math.max(1.5f, unit * 0.022f));
-        stroke.setColor(down ? argb(240, 220, 245, 255)
-                : warm ? argb(200, 255, 170, 140) : argb(175, 170, 220, 245));
+        stroke.setColor(down ? argb(220, 255, 255, 255)
+                : warm ? argb(180, 255, 180, 150) : argb(120, 255, 255, 255));
         cv.drawCircle(cx, cy, r, stroke);
-        stroke.setColor(argb(70, 220, 245, 255));
+        stroke.setColor(argb(35, 255, 255, 255));
         cv.drawCircle(cx, cy, r * 0.86f, stroke);
     }
 
