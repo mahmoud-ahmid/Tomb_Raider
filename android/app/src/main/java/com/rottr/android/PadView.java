@@ -679,11 +679,11 @@ public class PadView extends View {
         fill.setColor(down ? argb(95, 255, 255, 255)
                 : warm ? argb(55, 255, 160, 120) : argb(28, 255, 255, 255));
         cv.drawCircle(cx, cy, r, fill);
-        stroke.setStrokeWidth(Math.max(1.5f, unit * 0.022f));
-        stroke.setColor(down ? argb(220, 255, 255, 255)
-                : warm ? argb(180, 255, 180, 150) : argb(120, 255, 255, 255));
+        stroke.setStrokeWidth(Math.max(2.8f, unit * 0.040f));
+        stroke.setColor(down ? argb(255, 255, 255, 255)
+                : warm ? argb(245, 255, 190, 145) : argb(225, 255, 255, 255));
         cv.drawCircle(cx, cy, r, stroke);
-        stroke.setColor(argb(35, 255, 255, 255));
+        stroke.setColor(argb(95, 255, 255, 255));
         cv.drawCircle(cx, cy, r * 0.86f, stroke);
     }
 
@@ -900,8 +900,8 @@ public class PadView extends View {
         float cr = r.height() * 0.06f;
         fill.setColor(down ? argb(95, 255, 255, 255) : argb(32, 0, 0, 0));
         cv.drawRoundRect(r, cr, cr, fill);
-        stroke.setStrokeWidth(Math.max(1.5f, unit * 0.024f));
-        stroke.setColor(argb(155, 255, 255, 255));
+        stroke.setStrokeWidth(Math.max(2.8f, unit * 0.040f));
+        stroke.setColor(argb(235, 255, 255, 255));
         cv.drawRoundRect(r, cr, cr, stroke);
     }
 
@@ -966,8 +966,8 @@ public class PadView extends View {
                 float cr = c.r * 0.18f;
                 fill.setColor(down ? argb(95, 255, 255, 255) : argb(28, 0, 0, 0));
                 cv.drawRoundRect(sq, cr, cr, fill);
-                stroke.setStrokeWidth(Math.max(1.8f, unit * 0.026f));
-                stroke.setColor(down ? argb(240, 255, 255, 255) : argb(145, 255, 255, 255));
+                stroke.setStrokeWidth(Math.max(2.8f, unit * 0.040f));
+                stroke.setColor(down ? argb(255, 255, 255, 255) : argb(235, 255, 255, 255));
                 cv.drawRoundRect(sq, cr, cr, stroke);
             } else {
                 glassCircle(cv, c.cx, c.cy, c.r, down, warm);
