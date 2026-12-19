@@ -50,11 +50,10 @@ jobs:
 
       - name: Build full APK (native + Rust + DXVK + Gradle)
         env:
-          ROTTR_VERSION_CODE: ${{ 1000 + github.run_number }}
           CARGO_HOME: ${{ github.workspace }}/.ci-cache/cargo
         run: |
           chmod +x tools/*.sh android/gradlew
-          sh tools/build.sh --aot-only
+          ROTTR_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER)) sh tools/build.sh --aot-only
 
       - name: Locate APK
         id: apk
