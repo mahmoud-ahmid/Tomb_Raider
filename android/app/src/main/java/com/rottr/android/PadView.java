@@ -915,6 +915,8 @@ public class PadView extends View {
         if (editMode || state == STATE_NAV) {
             drawStick(cv, moveCx, moveCy, moveR, lx, ly, "MOVE");
             drawStick(cv, camCx, camCy, camR, rx, ry, "CAMERA");
+        } else {
+            drawStick(cv, moveCx, moveCy, moveR * 0.90f, lx, ly, "");
         }
         for (int i = 0; i < ctrls.length; i++) {
             if (!visible(i)) continue;
@@ -922,16 +924,14 @@ public class PadView extends View {
             boolean down = owned(i);
             boolean warm = i == C_FIRE;
             glassCircle(cv, c.cx, c.cy, c.r, down, warm);
-            boolean arrow = c.label.isEmpty();
+            boolean arrow = c.label.isEmpty() || !editMode;
             drawIcon(cv, c.icon, c.cx, arrow ? c.cy : c.cy - c.r * 0.24f,
-                    c.r * (arrow ? 0.42f : 0.34f), warm);
+                    c.r * (arrow ? 0.46f : 0.34f), warm);
             if (!arrow) {
                 text.setColor(warm ? argb(245, 255, 205, 185) : argb(240, 225, 246, 255));
                 fitLabel(cv, c.label, c.cx, c.cy + c.r * 0.62f, c.r * 1.52f,
                         Math.min(unit * 0.30f, c.r * 0.40f));
             }
-            String letter = promptLetter(i);
-            if (letter != null) drawPromptBadge(cv, c, letter);
         }
         if (editMode) {
             if (editTab == EDIT_NAV) drawPlay(cv);
