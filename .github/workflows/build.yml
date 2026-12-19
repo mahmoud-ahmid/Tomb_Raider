@@ -1,4 +1,4 @@
-name: Build Full AOT APK
+name: Build Full AOT APK (Release Only)
 
 on:
   push:
@@ -48,17 +48,6 @@ jobs:
             "cmake;3.31.6" \
             "platform-tools" >/dev/null
 
-      - name: Restore build cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            .ci-cache
-            third_party
-            jit/target
-          key: rottr-android-${{ runner.os }}-${{ hashFiles('tools/fetch_deps.sh', 'jit/Cargo.toml') }}
-          restore-keys: |
-            rottr-android-${{ runner.os }}-
-
       - name: Build full APK (native + Rust + DXVK + Gradle)
         env:
           ROTTR_VERSION_CODE: ${{ 1000 + github.run_number }}
@@ -76,12 +65,6 @@ jobs:
           fi
           ls -lh "$APK"
           echo "path=$APK" >> $GITHUB_OUTPUT
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: rottr-full-apk-${{ github.run_number }}
-          path: ${{ steps.apk.outputs.path }}
 
       - name: Create Release with APK
         uses: softprops/action-gh-release@v2
