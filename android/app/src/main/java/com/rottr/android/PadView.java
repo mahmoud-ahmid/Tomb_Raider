@@ -17,8 +17,8 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * native-touch-v2: semantic ice-glass touch controls for Rise of the
- * Tomb Raider, NOT an Xbox pad drawn on the screen.
+ * native-touch-v3: semantic ice-glass touch controls for Rise of the
+ * Tomb Raider, with natural half-screen gameplay gestures.
  *
  * States (dynamic, never everything at once):
  *  - NAV (initial, so the game menus work from the first second):
@@ -65,10 +65,12 @@ import android.view.View;
  * notification path, and can never hide touch (the CI27 failure).
  * Disconnecting the last external pad restores the same NAV/GAME
  * state. The launcher editor is always visible.
- * Multitouch: one pointer owns one control, one pointer per stick,
- * pointer up clears exactly its control, cancel / pause / focus
- * loss clears everything. No free-drag mouse look in gameplay (the
- * camera stick owns the camera); NAV keeps tap-to-click only.
+ * Gameplay touch-v3: no fixed on-screen sticks. After button hit-testing,
+ * any free touch in the left half becomes a floating movement gesture;
+ * any free touch in the right half becomes direct incremental camera-look
+ * through nativeLook(). Buttons retain priority and their existing layout.
+ * One pointer owns one zone/control; movement + camera can run together.
+ * NAV keeps its original sticks and tap-to-click behaviour.
  *
  * touch-editor-v1: the launcher editor has GAME / AIM / WEAPON /
  * NAV tabs and drags every control those states can show (both
@@ -174,6 +176,9 @@ public class PadView extends View {
     private final RectF[] weaponCells = {new RectF(), new RectF(), new RectF(), new RectF()};
     private final SparseArray<Integer> owner = new SparseArray<>();
     private final SparseArray<float[]> emptyStart = new SparseArray<>(); // NAV tap tracking, per pointer
+    // Per-pointer origins/samples keep simultaneous movement and camera gestures independent.
+    private final SparseArray<float[]> gestureStart = new SparseArray<>();
+    private final SparseArray<float[]> gestureLast = new SparseArray<>();
     private int held, pulseBits;
     private final boolean[] vkDown = new boolean[256];
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -905,8 +910,12 @@ public class PadView extends View {
     @Override protected void onDraw(Canvas cv) {
         if (hiddenForGamepad && !editMode) return;
         if (editMode) cv.drawColor(Color.argb(190, 8, 18, 28));
-        drawStick(cv, moveCx, moveCy, moveR, lx, ly, "MOVE");
-        drawStick(cv, camCx, camCy, camR, rx, ry, "CAMERA");
+        // Original sticks remain visible in navigation and the editor only.
+        // Gameplay uses invisible full-half gesture zones instead of virtual sticks.
+        if (editMode || state == STATE_NAV) {
+            drawStick(cv, moveCx, moveCy, moveR, lx, ly, "MOVE");
+            drawStick(cv, camCx, camCy, camR, rx, ry, "CAMERA");
+        }
         for (int i = 0; i < ctrls.length; i++) {
             if (!visible(i)) continue;
             Ctrl c = ctrls[i];
@@ -1012,6 +1021,7 @@ public class PadView extends View {
                 for (int i = 0; i < 4; i++) if (weaponCells[i].contains(x, y)) return OWN_WEAPON0 - i;
             } else if (chip.contains(x, y)) return OWN_CHIP;
         }
+        // Buttons always win over the gesture zones, preserving their layout.
         int best = OWN_EMPTY; float bestD = Float.MAX_VALUE;
         for (int i = 0; i < ctrls.length; i++) {
             if (!visible(i)) continue;
@@ -1021,6 +1031,13 @@ public class PadView extends View {
             if (d < rr * rr && d < bestD) { bestD = d; best = i; }
         }
         if (best != OWN_EMPTY) return best;
+
+        if (state == STATE_GAME && !editMode) {
+            // Natural touchscreen control: any free touch in either half works.
+            return x < getWidth() * 0.5f ? OWN_MOVE : OWN_CAMERA;
+        }
+
+        // Original fixed sticks remain available in NAV and the editor.
         float dx = x - moveCx, dy = y - moveCy;
         if (dx * dx + dy * dy < moveR * moveR * 1.21f) return OWN_MOVE;
         dx = x - camCx; dy = y - camCy;
@@ -1032,7 +1049,8 @@ public class PadView extends View {
         if (state == s) return;
         state = s; weaponOpen = false;
         handler.removeCallbacks(weaponTimeout);
-        owner.clear(); emptyStart.clear(); lx = ly = rx = ry = 0; pulseBits = 0;
+        owner.clear(); emptyStart.clear(); gestureStart.clear(); gestureLast.clear();
+        lx = ly = rx = ry = 0; pulseBits = 0;
         log("state=" + (s == STATE_NAV ? "nav" : "game") + " (" + why + ")");
         recompute();
     }
@@ -1047,7 +1065,8 @@ public class PadView extends View {
 
     public void clearInput(String why) {
         boolean was = held != 0 || owner.size() > 0;
-        owner.clear(); emptyStart.clear(); lx = ly = rx = ry = 0; pulseBits = 0;
+        owner.clear(); emptyStart.clear(); gestureStart.clear(); gestureLast.clear();
+        lx = ly = rx = ry = 0; pulseBits = 0;
         weaponOpen = false;
         handler.removeCallbacks(weaponTimeout);
         handler.removeCallbacks(pulseClear);
@@ -1141,6 +1160,10 @@ public class PadView extends View {
             int h = hit(x, y);
             if (h != OWN_EMPTY && owned(h)) h = OWN_EMPTY; // one pointer per control/stick
             if (h == OWN_EMPTY) emptyStart.put(id, new float[]{x, y, e.getEventTime()});
+            if (h == OWN_MOVE || h == OWN_CAMERA) {
+                gestureStart.put(id, new float[]{x, y});
+                gestureLast.put(id, new float[]{x, y});
+            }
             owner.put(id, h);
             if (h == OWN_CHIP) {
                 weaponOpen = true;
@@ -1177,6 +1200,7 @@ public class PadView extends View {
             Integer h = owner.get(id);
             float[] st = emptyStart.get(id);
             owner.remove(id); emptyStart.remove(id);
+            gestureStart.remove(id); gestureLast.remove(id);
             if (h == null) { recompute(); return true; }
             if (h == OWN_MOVE) lx = ly = 0;
             else if (h == OWN_CAMERA) rx = ry = 0;
@@ -1190,7 +1214,7 @@ public class PadView extends View {
             else if (h == OWN_EMPTY && state == STATE_NAV && st != null
                     && e.getEventTime() - st[2] < 600
                     && Math.hypot(e.getX(idx) - st[0], e.getY(idx) - st[1]) < unit * 0.35f) {
-                // NAV tap-to-click only; gameplay has no free-drag look.
+                // NAV tap-to-click only; gameplay uses the right-half gesture zone.
                 try { RottrActivity.nativeTap(e.getX(idx) / getWidth(), e.getY(idx) / getHeight()); }
                 catch (Throwable ignored) { }
             }
@@ -1204,15 +1228,60 @@ public class PadView extends View {
     private boolean moveSticks(MotionEvent e) {
         boolean changed = false;
         for (int i = 0; i < e.getPointerCount(); i++) {
-            Integer h = owner.get(e.getPointerId(i));
+            int pointerId = e.getPointerId(i);
+            Integer h = owner.get(pointerId);
             if (h == null || (h != OWN_MOVE && h != OWN_CAMERA)) continue;
-            boolean mv = h == OWN_MOVE;
-            float cx = mv ? moveCx : camCx, cy = mv ? moveCy : camCy, r = mv ? moveR : camR;
-            float dx = (e.getX(i) - cx) / r, dy = (e.getY(i) - cy) / r;
-            float m = (float) Math.hypot(dx, dy);
-            if (m > 1) { dx /= m; dy /= m; }
-            if (mv) { if (dx != lx || -dy != ly) { lx = dx; ly = -dy; changed = true; } }
-            else if (dx != rx || -dy != ry) { rx = dx; ry = -dy; changed = true; }
+            float x = e.getX(i), y = e.getY(i);
+
+            // NAV retains the original anchored dual-stick behaviour exactly.
+            if (state == STATE_NAV) {
+                boolean mv = h == OWN_MOVE;
+                float cx = mv ? moveCx : camCx;
+                float cy = mv ? moveCy : camCy;
+                float r = mv ? moveR : camR;
+                float dx = (x - cx) / r, dy = (y - cy) / r;
+                float magnitude = (float) Math.hypot(dx, dy);
+                if (magnitude > 1f) { dx /= magnitude; dy /= magnitude; }
+                if (mv) {
+                    if (dx != lx || -dy != ly) { lx = dx; ly = -dy; changed = true; }
+                } else if (dx != rx || -dy != ry) {
+                    rx = dx; ry = -dy; changed = true;
+                }
+                continue;
+            }
+
+            if (h == OWN_MOVE) {
+                // Floating movement gesture: direction is relative to touch-down.
+                float[] start = gestureStart.get(pointerId);
+                if (start == null) continue;
+                float radius = Math.max(unit * 1.35f, Math.min(getWidth(), getHeight()) * 0.19f);
+                float dx = (x - start[0]) / radius;
+                float dy = (y - start[1]) / radius;
+                float magnitude = (float) Math.hypot(dx, dy);
+                if (magnitude > 1f) { dx /= magnitude; dy /= magnitude; }
+                if (Math.hypot(dx, dy) < 0.075f) dx = dy = 0f;
+                if (dx != lx || -dy != ly) {
+                    lx = dx;
+                    ly = -dy;
+                    changed = true;
+                }
+            } else {
+                // Incremental camera look; no second on-screen stick is needed.
+                float[] last = gestureLast.get(pointerId);
+                if (last == null) {
+                    gestureLast.put(pointerId, new float[]{x, y});
+                    continue;
+                }
+                float dx = x - last[0], dy = y - last[1];
+                gestureLast.put(pointerId, new float[]{x, y});
+                if ((dx != 0f || dy != 0f) && getWidth() > 0 && getHeight() > 0) {
+                    try {
+                        RottrActivity.nativeLook(dx / getWidth(), dy / getHeight());
+                    } catch (Throwable t) {
+                        Log.w("ROTTRRecomp", "[touch] nativeLook failed: " + t);
+                    }
+                }
+            }
         }
         return changed;
     }
