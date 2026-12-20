@@ -30,7 +30,7 @@ endforeach()
 
 
 # DXVK native 1.9 (static), for libmain19.
-add_subdirectory(${ROOT}/gfx/dxvk dxvk)
+# add_subdirectory(${ROOT}/gfx/dxvk dxvk)
 
 set(ADRENO_DIR "")
 if(EXISTS ${ROOT}/third_party/libadrenotools/CMakeLists.txt)
@@ -73,6 +73,6 @@ target_include_directories(main PRIVATE ${ROOT}/gfx/dxvk_modern
 target_compile_definitions(main PRIVATE NOMINMAX VK_USE_PLATFORM_ANDROID_KHR)
 target_link_libraries(main PRIVATE dxvk_d3d11 dxvk_dxgi)
 
-rottr_game_library(main19)
-target_compile_definitions(main19 PRIVATE ROTTR_DXVK19=1)
-target_link_libraries(main19 PRIVATE hp_dxvk)
+# rottr_game_library(main19)
+# target_compile_definitions(main19 PRIVATE ROTTR_DXVK19=1)
+# target_link_libraries(main19 PRIVATE hp_dxvk)
