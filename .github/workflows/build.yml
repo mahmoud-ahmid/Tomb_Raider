@@ -57,7 +57,7 @@ jobs:
           if [ -n "${{ secrets.ROTTR_KEYSTORE_B64 }}" ]; then
             echo "${{ secrets.ROTTR_KEYSTORE_B64 }}" | base64 -d > work/release.keystore
           fi
-          ROTTR_KEY_ALIAS=rottr ROTTR_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER)) sh tools/build.sh --aot-only
+          ROTTR_KEYSTORE="$PWD/work/release.keystore" ROTTR_KEYSTORE_PASSWORD=android ROTTR_KEY_ALIAS=rottr ROTTR_KEY_PASSWORD=android ROTTR_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER)) sh tools/build.sh --aot-only
 
       - name: Locate APK
         id: apk
