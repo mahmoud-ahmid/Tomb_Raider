@@ -178,7 +178,7 @@ public class RottrActivity extends SDLActivity {
         try {
             android.system.Os.setenv("DXVK_LOG_LEVEL", "info", true); /* adreno660-v1: hook keeps sparse proof only, cerr removed */
         } catch (Throwable ignored) { }
-        return new String[] { "SDL3", useModernDxvk() ? "main" : "main19" };
+        return new String[] { "SDL3", useModernDxvk() ? "main" : "main" };
     }
 
 
