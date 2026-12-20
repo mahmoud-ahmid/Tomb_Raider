@@ -53,6 +53,10 @@ jobs:
           CARGO_HOME: ${{ github.workspace }}/.ci-cache/cargo
         run: |
           chmod +x tools/*.sh android/gradlew
+          mkdir -p work
+          if [ -n "${{ secrets.ROTTR_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.ROTTR_KEYSTORE_B64 }}" | base64 -d > work/release.keystore
+          fi
           ROTTR_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER)) sh tools/build.sh --aot-only
 
       - name: Locate APK
