@@ -6,7 +6,7 @@ android {
     ndkVersion = "27.3.13750724"
     buildToolsVersion = "35.0.0"
     defaultConfig {
-        applicationId = "com.rottr.android"
+        applicationId = "com.rottr.android.mod"
         minSdk = 29
         targetSdk = 35
         // CI sets ROTTR_VERSION_CODE=1000+run_number so every build is a
