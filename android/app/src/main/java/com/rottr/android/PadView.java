@@ -213,10 +213,7 @@ public class PadView extends View {
     private final Runnable swipeLiftClear = () -> {
         if (!owned(OWN_SWIPE) && !owned(OWN_CAMERA)) { rx = ry = 0; recompute(); }
     };
-    boolean cameraStickVisible() {
-        return editMode ? (!hideCameraStick || editTab == EDIT_NAV)
-                        : (!hideCameraStick || state == STATE_NAV);
-    }
+    boolean cameraStickVisible() { return false; }
 
     private static void log(String s) { if (!Launcher.LOG) return; Log.i("ROTTRRecomp", "[touch] " + MARKER + " " + s); }
 
@@ -1225,10 +1222,14 @@ public class PadView extends View {
             if (h != OWN_EMPTY && owned(h)) h = OWN_EMPTY; // one pointer per control/stick
             if (h == OWN_EMPTY) {
                 emptyStart.put(id, new float[]{x, y, e.getEventTime()});
-                if (state == STATE_GAME && !owned(OWN_CAMERA) && !owned(OWN_SWIPE)) {
-                    h = OWN_SWIPE; swipeLastX = x; swipeLastY = y;
-                    swipeVx = swipeVy = 0; swipeLastMoveMs = e.getEventTime();
-                    handler.removeCallbacks(swipeLiftClear);
+                if (state == STATE_GAME) {
+                    if (x < lastW * 0.5f && !owned(OWN_MOVE)) {
+                        h = OWN_MOVE; floatMoveActive = true; floatMoveX = x; floatMoveY = y;
+                    } else if (!owned(OWN_CAMERA) && !owned(OWN_SWIPE)) {
+                        h = OWN_SWIPE; swipeLastX = x; swipeLastY = y;
+                        swipeVx = swipeVy = 0; swipeLastMoveMs = e.getEventTime();
+                        handler.removeCallbacks(swipeLiftClear);
+                    }
                 }
             }
             owner.put(id, h);
@@ -1269,7 +1270,7 @@ public class PadView extends View {
             float[] st = emptyStart.get(id);
             owner.remove(id); emptyStart.remove(id);
             if (h == null) { recompute(); return true; }
-            if (h == OWN_MOVE) lx = ly = 0;
+            if (h == OWN_MOVE) lx = ly = 0; floatMoveActive = false;
             else if (h == OWN_CAMERA) rx = ry = 0;
             else if (h == OWN_SWIPE && !owned(OWN_CAMERA)) {
                 handler.removeCallbacks(swipeDecay);
