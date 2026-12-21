@@ -213,6 +213,8 @@ public class PadView extends View {
     private final Runnable swipeLiftClear = () -> {
         if (!owned(OWN_SWIPE) && !owned(OWN_CAMERA)) { rx = ry = 0; recompute(); }
     };
+        private boolean floatMoveActive;
+    private float floatMoveX, floatMoveY;
     boolean cameraStickVisible() { return false; }
 
     private static void log(String s) { if (!Launcher.LOG) return; Log.i("ROTTRRecomp", "[touch] " + MARKER + " " + s); }
