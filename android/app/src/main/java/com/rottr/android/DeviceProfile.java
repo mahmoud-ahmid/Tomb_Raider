@@ -11,7 +11,7 @@ import java.util.Locale;
  */
 final class DeviceProfile {
     static final String PREF_AUTO_PROFILE = "auto_sd685_profile";
-    static final String PREF_APPLIED_ONCE = "auto_sd685_applied";
+    static final String PREF_APPLIED_ONCE = "auto_sd685_applied_v2";
 
     static boolean isSd685OrV40Lite() {
         String model = safe(Build.MODEL);
@@ -58,13 +58,13 @@ final class DeviceProfile {
 
     private static void applyLightPreset(SharedPreferences.Editor e) {
         e.putString(Launcher.PREF_PRESET, "low");
-        e.putString(Launcher.PREF_RES, "540");
+        e.putString(Launcher.PREF_RES, "360");
         e.putString(Launcher.PREF_AA, "off");
         e.putBoolean(Launcher.PREF_MOTION_BLUR, false);
         e.putBoolean(Launcher.PREF_DOF, false);
         e.putInt(Launcher.PREF_FPS, 30);
         e.putBoolean(Launcher.PREF_WINFG, false);
-        e.putString(Launcher.PREF_UPSCALE, "sgsr1");
+        e.putString(Launcher.PREF_UPSCALE, "off");
         e.putString(Launcher.PREF_SHARPEN, "default");
     }
 }
