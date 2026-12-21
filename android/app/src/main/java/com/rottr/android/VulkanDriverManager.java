@@ -128,26 +128,41 @@ final class VulkanDriverManager {
             } else {
                 String metaJson = null;
                 String firstSo = null;
-                try (InputStream in = ctx.getContentResolver().openInputStream(uri);
-                     ZipInputStream zis = new ZipInputStream(in)) {
+                final long MAX_META = 1024L * 1024L;
+                final long MAX_SO = 150L * 1024L * 1024L;
+                final long MAX_TOTAL = 200L * 1024L * 1024L;
+                long totalOut = 0;
+                try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
                     if (in == null) throw new Exception("cannot open stream");
-                    ZipEntry e;
-                    byte[] buf = new byte[65536];
-                    while ((e = zis.getNextEntry()) != null) {
-                        if (e.isDirectory()) continue;
-                        String bn = new File(e.getName().replace('\\', '/')).getName();
-                        if (bn.isEmpty() || bn.contains("..")) continue;
-                        if ("meta.json".equalsIgnoreCase(bn)) {
-                            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
-                            int n;
-                            while ((n = zis.read(buf)) > 0) baos.write(buf, 0, n);
-                            metaJson = baos.toString(StandardCharsets.UTF_8.name());
-                        } else if (bn.toLowerCase(Locale.ROOT).endsWith(".so")) {
-                            try (FileOutputStream out = new FileOutputStream(new File(dest, bn))) {
+                    try (ZipInputStream zis = new ZipInputStream(in)) {
+                        ZipEntry e;
+                        byte[] buf = new byte[65536];
+                        while ((e = zis.getNextEntry()) != null) {
+                            if (e.isDirectory()) continue;
+                            String bn = new File(e.getName().replace('\\', '/')).getName();
+                            if (bn.isEmpty() || bn.contains("..")) continue;
+                            if ("meta.json".equalsIgnoreCase(bn)) {
+                                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
                                 int n;
-                                while ((n = zis.read(buf)) > 0) out.write(buf, 0, n);
+                                long entryBytes = 0;
+                                while ((n = zis.read(buf)) > 0) {
+                                    entryBytes += n; totalOut += n;
+                                    if (entryBytes > MAX_META || totalOut > MAX_TOTAL) throw new Exception("driver zip too large");
+                                    baos.write(buf, 0, n);
+                                }
+                                metaJson = baos.toString(StandardCharsets.UTF_8.name());
+                            } else if (bn.toLowerCase(Locale.ROOT).endsWith(".so")) {
+                                try (FileOutputStream out = new FileOutputStream(new File(dest, bn))) {
+                                    int n;
+                                    long entryBytes = 0;
+                                    while ((n = zis.read(buf)) > 0) {
+                                        entryBytes += n; totalOut += n;
+                                        if (entryBytes > MAX_SO || totalOut > MAX_TOTAL) throw new Exception("driver zip too large");
+                                        out.write(buf, 0, n);
+                                    }
+                                }
+                                if (firstSo == null) firstSo = bn;
                             }
-                            if (firstSo == null) firstSo = bn;
                         }
                     }
                 }

@@ -556,7 +556,7 @@ static void *gpu_sampler_thread(void *arg)
      * (hardware-scheduled gen8 kernels only write the context entries). */
     const size_t entry_words = 10;
     const size_t entries = shadow.size / (entry_words * sizeof(uint32_t));
-    if (entries < 8) { atomic_store(&g_gpu_sampler_state, -1); return NULL; }
+    if (entries < 8) { munmap(map, shadow.size); close(fd); atomic_store(&g_gpu_sampler_state, -1); return NULL; }
     const volatile uint32_t *mem = (const volatile uint32_t *)map;
     const size_t first_ring = entries - 6;
     int live[96];
@@ -585,7 +585,7 @@ static void *gpu_sampler_thread(void *arg)
         }
         if (busy) atomic_fetch_add_explicit(&g_gpu_busy_samples, 1, memory_order_relaxed);
         atomic_fetch_add_explicit(&g_gpu_samples, 1, memory_order_relaxed);
-        struct timespec ts = { 0, 5000000 }; /* 5 ms: ~100 samples per 500 ms HUD poll, 5x fewer wakeups than 1 kHz */
+        struct timespec ts = { 0, 20000000 }; /* 20 ms: ~25 samples per 500 ms HUD poll */
         nanosleep(&ts, NULL);
     }
     return NULL;
@@ -604,8 +604,11 @@ static int gpu_busy_percent(void)
     uint64_t busy = atomic_load_explicit(&g_gpu_busy_samples, memory_order_relaxed);
     uint64_t samples = atomic_load_explicit(&g_gpu_samples, memory_order_relaxed);
     uint64_t d = samples - last_samples;
-    if (d < 50) return -1;
-    int pct = (int)((busy - last_busy) * 100 / d);
+    if (d < 10) return -1;
+    uint64_t db = (busy >= last_busy) ? (busy - last_busy) : 0;
+    int pct = (int)((db * 100) / d);
+    if (pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
     last_busy = busy;
     last_samples = samples;
     return pct;

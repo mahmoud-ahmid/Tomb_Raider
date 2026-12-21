@@ -318,7 +318,7 @@ public class RottrActivity extends SDLActivity {
      * cancels on the next 25 ms poll, so duration follows the game.
      * No amplitude control: same on/off behaviour at DEFAULT_AMPLITUDE.
      * No vibrator or any failure: logged once, rumble off, never a crash. */
-    private static final long RUMBLE_POLL_MS = 25;
+    private static final long RUMBLE_POLL_MS = 50;
     private static final long RUMBLE_ONESHOT_MS = 200;
     private static final long RUMBLE_RENEW_MS = 100;
     private static final int RUMBLE_REISSUE_DELTA = 8;

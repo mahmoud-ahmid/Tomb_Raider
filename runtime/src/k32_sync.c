@@ -1436,7 +1436,7 @@ static uint32_t w64_wait_objs_inner(int n, const uint64_t *hs, int all, uint32_t
     for (int i = 0; i < n; i++) {
         o[i] = wobj(hs[i]);
         if (!o[i]) {
-            if (hs[i] == (uint64_t)-1 || hs[i] == (uint64_t)-2) { if (ms == INFINITE_) for (;;) sleep(1000); usleep(ms * 1000); return WAIT_TIMEOUT; }
+            if (hs[i] == (uint64_t)-1 || hs[i] == (uint64_t)-2) { if (ms == INFINITE_) for (;;) sleep(1000); struct timespec ts = { (time_t)(ms / 1000), (long)(ms % 1000) * 1000000L }; nanosleep(&ts, NULL); return WAIT_TIMEOUT; }
             note_invalid_wait(hs[i]);
             w64_set_last_error(ERROR_INVALID_HANDLE);
             return WAIT_FAILED;

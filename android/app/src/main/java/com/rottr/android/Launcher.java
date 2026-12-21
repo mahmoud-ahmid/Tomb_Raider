@@ -895,23 +895,25 @@ public class Launcher extends Activity {
         int[] sys = {0, sy, b.getHeight() - sy, b.getHeight()};
         int[] dxs = {x, x + ix, x + w - ix, x + w};
         int[] dys = {y, y + iy, y + h - iy, y + h};
+        Rect srcR = new Rect(), dstR = new Rect();
         for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) {
             if (dxs[i + 1] <= dxs[i] || dys[j + 1] <= dys[j]) continue;
-            cv.drawBitmap(b, new Rect(sxs[i], sys[j], sxs[i + 1], sys[j + 1]),
-                    new Rect(dxs[i], dys[j], dxs[i + 1], dys[j + 1]), p);
+            srcR.set(sxs[i], sys[j], sxs[i + 1], sys[j + 1]);
+            dstR.set(dxs[i], dys[j], dxs[i + 1], dys[j + 1]);
+            cv.drawBitmap(b, srcR, dstR, p);
         }
     }
 
     private class IceDrawable extends android.graphics.drawable.Drawable {
         private final String name;
         private final int insetX, insetY;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         IceDrawable(String name, int insetX, int insetY) {
             this.name = name; this.insetX = insetX; this.insetY = insetY;
         }
         @Override public void draw(Canvas cv) {
             Rect b = getBounds();
-            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-            drawNine(cv, ice(name), b.left, b.top, b.width(), b.height(), insetX, insetY, p);
+            drawNine(cv, ice(name), b.left, b.top, b.width(), b.height(), insetX, insetY, paint);
         }
         @Override public void setAlpha(int a) { }
         @Override public void setColorFilter(android.graphics.ColorFilter f) { }
