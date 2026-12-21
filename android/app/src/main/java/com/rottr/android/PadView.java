@@ -1270,7 +1270,7 @@ public class PadView extends View {
             float[] st = emptyStart.get(id);
             owner.remove(id); emptyStart.remove(id);
             if (h == null) { recompute(); return true; }
-            if (h == OWN_MOVE) lx = ly = 0; floatMoveActive = false;
+            if (h == OWN_MOVE) { lx = ly = 0; floatMoveActive = false; }
             else if (h == OWN_CAMERA) rx = ry = 0;
             else if (h == OWN_SWIPE && !owned(OWN_CAMERA)) {
                 handler.removeCallbacks(swipeDecay);
