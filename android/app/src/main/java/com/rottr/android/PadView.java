@@ -1353,7 +1353,7 @@ public class PadView extends View {
             Integer h = owner.get(e.getPointerId(i));
             if (h == null || (h != OWN_MOVE && h != OWN_CAMERA)) continue;
             boolean mv = h == OWN_MOVE;
-            float cx = mv ? moveCx : camCx, cy = mv ? moveCy : camCy, r = mv ? moveR : camR;
+            float cx = mv ? (floatMoveActive ? floatMoveX : moveCx) : camCx, cy = mv ? (floatMoveActive ? floatMoveY : moveCy) : camCy, r = mv ? moveR : camR;
             float dx = (e.getX(i) - cx) / r, dy = (e.getY(i) - cy) / r;
             float m = (float) Math.hypot(dx, dy);
             if (m > 1) { dx /= m; dy /= m; }
